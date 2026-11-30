@@ -19,9 +19,10 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## Blocked or gated
 
-- **v1.24.0 waits on driver-agents' Figma comment author list**: the implementer now reads Figma
-  comments, so the server must return team members' comments only before the release. Cut the tag
-  once that change is merged to driver-agents `main` with the team's Figma ids filled in and deployed.
+- **v1.24.0 waits on driver-agents#116** (Figma comment author list, ids filled in): the implementer
+  now reads Figma comments, so the server must return team members' comments only before the
+  release. Cut the tag once #116 is merged and Vercel has deployed it; run driver-agents'
+  `figma-mcp-smoke.yml` from `main` to confirm.
 - **Store access for the implementer** waits on driver-engineering-app's Admin API gate (its PR #7)
   and #169. No repo holds the app's credentials, so every implementer run logs the store-tooling
   skip line; that is expected.
