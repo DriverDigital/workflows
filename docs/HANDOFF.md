@@ -42,7 +42,7 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
   and security updates off. `dependabot-report`'s unassigned case for a paused repo is unreachable
   (#168).
 - **The Node-pin to-dos** (from #86) have merged on every repo still on the kit, foundrae's
-  `main-development` included. driver-onboarding#41 adds mise to the setup docs.
+  `main-development` included.
 - **Stores at Shopify's 100-theme limit.** LittleMe hit it (LittleMe#61's push failed). While the
   CLI 5 bug was live, every closed PR's cleanup failed too, so stale `DRIVER/<branch>` themes may
   have piled up on other stores. Delete them in the admin; a push that fails on the limit clears on
