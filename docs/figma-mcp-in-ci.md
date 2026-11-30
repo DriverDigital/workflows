@@ -15,9 +15,14 @@ What the implementer gets:
 - Node JSON from **Driver-plan files only**. A client-owned file returns 403.
 - Read access only.
 - Rendered images of a node through `figma_get_image` (proven by driver-agents
-  `figma-mcp-smoke.yml`). The prompt does not ask for them.
+  `figma-mcp-smoke.yml`).
+- The file's comments through `figma_get_comments`. It returns every comment in the file, resolved
+  ones included, and each pinned comment carries the `node_id` it sits on.
 
-The issue links the ready-for-dev frame, and the implementer reads it from there. Its system prompt
+The issue links the ready-for-dev frame, and the implementer reads it from there. The prompt has it
+render that frame once as a visual reference, and keep the unresolved comments pinned to the frame
+or a node inside it as design notes. It cannot render its own build, so it does not compare the two;
+Macroscope's fidelity check does that on the PR. Its system prompt
 says when to read Figma and how to verify breakpoints; the server's MCP instructions carry file
 navigation, and the prompt must not repeat them.
 
