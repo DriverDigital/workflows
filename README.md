@@ -71,7 +71,7 @@ How a ticket becomes a merged change:
 | Reusable (`.github/workflows/`) | Privilege | Caller trigger | Job |
 |---|---|---|---|
 | `claude.yml` | OAuth token, PAT, optional store, alert and Figma secrets; write token | `issues` opened, `issue_comment` created, `pull_request_review` submitted, `pull_request_review_comment` created | The implementer, on private repos only (it fails the run on a public one). An `@claude`'d issue becomes a dev-linked branch and a PR; `@claude` on a PR runs tag mode on its branch. |
-| `dependabot-validate.yml` | **none** (credential-less) | `pull_request` | Install, build, test (plus optional theme check and dev smoke) and npm registry facts → an inert artifact. Non-Dependabot PRs pass green. |
+| `dependabot-validate.yml` | **none** (credential-less) | `pull_request` | Install, build, typecheck, test (plus optional theme check and dev smoke) and npm registry facts → an inert artifact. Non-Dependabot PRs pass green. |
 | `dependabot-report.yml` | PAT + OAuth token; write token (approval, check) | `workflow_run` on `Dependabot validate` | Reads the artifact, posts a verdict comment and a `Dependabot verdict` check. A safe verdict on a patch or minor npm update approves the PR and enables auto-merge, except on a Vercel site; anything else requests a human reviewer and assigns them. |
 | `dependabot-keep-current.yml` | PAT (its token is read-only) | `pull_request` closed; `workflow_dispatch`, which the wave sends after its pushes | After a merge or a wave push, asks Dependabot to rebase its PRs on that base that conflict, or that fell behind on a branch requiring up-to-date merges. Inert otherwise. |
 | `shopify-theme.yml` | theme token; GitHub token with `pull-requests: write` (the PR description link) and `read` (the preview gate) | `pull_request` to and `push` on `main` / `main-*` | Shopify sites: an unpublished preview theme `DRIVER/<branch>` per PR (none for a PR that changes no theme files) and per release branch. The build runs in a job with no secrets. |
@@ -231,6 +231,7 @@ variable, which also names the implementer's reviewer on an issue with no Bonsai
 {
   "install": "npm ci",
   "build": "npm run build",
+  "typecheck": "npm run typecheck",
   "test": "npm test",
   "themeCheck": "npx @shopify/cli theme check --fail-level error",
   "dev": "npm run dev",
@@ -241,8 +242,8 @@ variable, which also names the implementer's reviewer on an issue with no Bonsai
 
 All keys are optional. Node comes from `.node-version`, else `.nvmrc`, else `package.json`
 (`volta.node`, then `engines.node`), else the runner's default. The package manager comes from the lockfile (`pnpm`,
-`yarn`, else npm, the house default). `build` and `test` run only if those `package.json` scripts
-exist unless the override sets them; `themeCheck` and `dev` run only if configured.
+`yarn`, else npm, the house default). `build`, `typecheck` and `test` run only if those `package.json`
+scripts exist unless the override sets them; `themeCheck` and `dev` run only if configured.
 
 ## Required checks
 
