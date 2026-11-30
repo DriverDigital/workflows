@@ -10,9 +10,9 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 - **thegathery-rcyc now stages production builds** like the other Vercel sites: auto-assign is off
   and the `main` branch alias is on its Turnstile widget. Its own docs still say a push to `main`
   deploys to production (thegathery-rcyc#7).
-- **Docs elsewhere** still describe `vercel-deploy` and auto-merge on Vercel sites, and are due now
-  that v1.23.0 is out: Team-Laird#89, Driver-Digital-Website#203, studio-sulzer#99 and
-  driver-onboarding#52.
+- **Docs elsewhere** still describe `vercel-deploy` and auto-merge on Vercel sites:
+  Driver-Digital-Website#203. Team-Laird#89 and studio-sulzer#99 are on paused repos, so no one
+  works them until the client returns.
 
 ## Blocked or gated
 
@@ -41,10 +41,8 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
   are archived. Team-Laird and studio-sulzer stay on the kit with no `dependabot.yml` and their alerts
   and security updates off. `dependabot-report`'s unassigned case for a paused repo is unreachable
   (#168).
-- **The Node-pin to-dos** (from #86) have merged on every repo still on the kit. foundrae's `main-development` PR (#256) is also open; its theme push
-  fails on that branch's own files (`.shopifyignore` lacks `assets/.vite/*`, and
-  `templates/page.all_components.liquid` has a Liquid error). driver-onboarding#41 adds mise to the
-  setup docs.
+- **The Node-pin to-dos** (from #86) have merged on every repo still on the kit, foundrae's
+  `main-development` included. driver-onboarding#41 adds mise to the setup docs.
 - **Stores at Shopify's 100-theme limit.** LittleMe hit it (LittleMe#61's push failed). While the
   CLI 5 bug was live, every closed PR's cleanup failed too, so stale `DRIVER/<branch>` themes may
   have piled up on other stores. Delete them in the admin; a push that fails on the limit clears on
