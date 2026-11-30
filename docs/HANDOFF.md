@@ -6,12 +6,10 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## In flight
 
-- **v1.23.0 is released and waved**; the pin audit reads converged apart from thegathery-rcyc's
-  `engines.node` (thegathery-rcyc#3).
-- **thegathery-rcyc joined the kit at v1.23.0** with the pipeline tier (`driver-kit`,
-  `vercel-site`, `agents-pipeline`) and the `driver-ruleset` property, set before any PR had shown
-  `validate / validate` reporting. If its first PR waits on "Expected" for that check, the stub did
-  not start; an org admin can merge past it.
+- **v1.23.0 is released and waved**, and the pin audit reads converged.
+- **thegathery-rcyc still deploys a push to `main` straight to production.** Its Vercel project has
+  "Auto-assign Custom Production Domains" on; turning it off (`docs/branch-model.md`, Vercel) brings
+  it in line with the other Vercel sites, and its README and `CLAUDE.md` then need the same change.
 - **Docs elsewhere** still describe `vercel-deploy` and auto-merge on Vercel sites, and are due now
   that v1.23.0 is out: Team-Laird#89, Driver-Digital-Website#203, studio-sulzer#99 and
   driver-onboarding#52.
@@ -41,8 +39,8 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
   goes unanswered again, file it.
 - **`maintenance-paused` switches Dependabot off** (`docs/branch-model.md`). Eleven paused repos
   are archived. Team-Laird and studio-sulzer stay on the kit with no `dependabot.yml` and their alerts
-  and security updates off. `dependabot-report`'s unassigned case for a paused repo is unreachable;
-  drop it with the next reusable release if nothing needs it.
+  and security updates off. `dependabot-report`'s unassigned case for a paused repo is unreachable
+  (#168).
 - **The Node-pin to-dos** (from #86) have merged on every repo still on the kit. foundrae's `main-development` PR (#256) is also open; its theme push
   fails on that branch's own files (`.shopifyignore` lacks `assets/.vite/*`, and
   `templates/page.all_components.liquid` has a Liquid error). driver-onboarding#41 adds mise to the
