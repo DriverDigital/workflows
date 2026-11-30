@@ -109,7 +109,9 @@ every merge.
    - **variable** `PR_REVIEWER_HANDLE` to override the reviewer requested by the
      Dependabot-report rail and by the implementer on an issue with no Bonsai task (default
      `mcarter-astronautdev`).
-   - **Shopify admin tooling** — only for repos with a store. Set all three secrets
+   - **Shopify admin tooling** — paused: the Driver Engineering app is installed on no store until
+     its Admin API gate ships (#169), so add no store credentials to any repo. Once it ships, and only
+     for repos with a store: set all three secrets
      `DRIVER_ENGINEERING_APP_CLIENT_ID`, `DRIVER_ENGINEERING_APP_CLIENT_SECRET`, `SHOPIFY_STORE` (the
      myshopify domain) **and** the repository **variable** `SHOPIFY_STORE_NAME` to the store handle.
      Leave the variable unset and the provisioning step self-skips cleanly.

@@ -21,8 +21,7 @@ What the implementer gets:
 
 The issue links the ready-for-dev frame, and the implementer reads it from there. The prompt has it
 render that frame once as a visual reference, and keep as design notes the unresolved comments
-pinned inside any frame it reads for the task (each breakpoint) or pinned to no node, as Macroscope's
-fidelity check does. It cannot render its own build, so it does not compare the two. Its system prompt
+pinned inside any frame it reads for the task (each breakpoint) or pinned to no node. It cannot render its own build, so it does not compare the two. Its system prompt
 says when to read Figma and how to verify breakpoints; the server's MCP instructions carry file
 navigation, and the prompt must not repeat them.
 

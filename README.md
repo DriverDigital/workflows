@@ -21,8 +21,8 @@ subset of these conventions: [`CLAUDE.md`](CLAUDE.md).
 | Repo | Role |
 |---|---|
 | **workflows** (this repo, public) | The GitHub rails the fleet runs (the implementer, Dependabot, platform deploys) and the kit each repo takes by its tier. |
-| [**driver-agents**](https://github.com/DriverDigital/driver-agents) (private) | The pipeline dispatcher, the Shopify admin-tool wrapper and the canonical Shopify instructions (the implementer clones its `main`), the read-only Figma and Bonsai MCP servers, Macroscope's policy (`.macroscope/`: the ignore file and Check Run agents every repo inherits) and the nightly audit publisher. |
-| [**driver-engineering-app**](https://github.com/DriverDigital/driver-engineering-app) (private) | The "Driver Engineering" Shopify app installed in each client org. Its client id and secret are the credentials the implementer's store tooling mints Admin API tokens from, and its app home shows clients what the agents did. |
+| [**driver-agents**](https://github.com/DriverDigital/driver-agents) (private) | The pipeline dispatcher, the Shopify admin-tool wrapper and the canonical Shopify instructions (the implementer clones its `main`), the read-only Figma and Bonsai MCP servers, Macroscope's policy (`.macroscope/`: the ignore file and Check Run agents every repo inherits) and the nightly audit publisher (disabled for now). |
+| [**driver-engineering-app**](https://github.com/DriverDigital/driver-engineering-app) (private) | The "Driver Engineering" Shopify app: the implementer's store tooling mints Admin API tokens from its client id and secret, and its app home shows clients what the agents did. It is installed on no store until its Admin API gate ships (#169). |
 
 How a ticket becomes a merged change:
 

@@ -19,7 +19,9 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## Blocked or gated
 
-- **Real tickets through driver-engineering-app** wait on its security hardening pass.
+- **Store access for the implementer** waits on driver-engineering-app's Admin API gate (its PR #7)
+  and #169. No repo holds the app's credentials, so every implementer run logs the store-tooling
+  skip line; that is expected.
 
 ## Open decisions
 
@@ -69,9 +71,6 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
   published; check the Morocco store's admin.
 - **The first real ticket through the implementer.** The guard steps should stay quiet; if one
   fires, the failure note lands on the issue and, on a private repo, the transcript is in the run log.
-  On Avara the log must read `Provisioned store 'avara'` and the "Mint the store token as a log mask"
-  step must pass with no warning (from v1.23.0 it also swaps the app credentials for the token), and
-  a store call from Claude must still work. Never print the token cache or the env file to prove it.
 - **Figma fidelity runs need the `figma` label.** A theme PR opened before the v1.22.0 wave keeps the
   old, unlabelled agent copy on its branch until it merges `main`. The first ticket with a design
   should show the label on its PR and one fidelity check.
