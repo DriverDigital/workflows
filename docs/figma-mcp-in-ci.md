@@ -21,8 +21,7 @@ What the implementer gets:
 
 The issue links the ready-for-dev frame, and the implementer reads it from there. The prompt has it
 render that frame once as a visual reference, and keep the unresolved comments pinned to the frame
-or a node inside it as design notes. It cannot render its own build, so it does not compare the two;
-Macroscope's fidelity check does that on the PR. Its system prompt
+or a node inside it as design notes. It cannot render its own build, so it does not compare the two. Its system prompt
 says when to read Figma and how to verify breakpoints; the server's MCP instructions carry file
 navigation, and the prompt must not repeat them.
 
