@@ -7,9 +7,9 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 ## In flight
 
 - **v1.23.0 is released and waved**, and the pin audit reads converged.
-- **thegathery-rcyc still deploys a push to `main` straight to production.** Its Vercel project has
-  "Auto-assign Custom Production Domains" on; turning it off (`docs/branch-model.md`, Vercel) brings
-  it in line with the other Vercel sites, and its README and `CLAUDE.md` then need the same change.
+- **thegathery-rcyc now stages production builds** like the other Vercel sites: auto-assign is off
+  and the `main` branch alias is on its Turnstile widget. Its own docs still say a push to `main`
+  deploys to production (thegathery-rcyc#7).
 - **Docs elsewhere** still describe `vercel-deploy` and auto-merge on Vercel sites, and are due now
   that v1.23.0 is out: Team-Laird#89, Driver-Digital-Website#203, studio-sulzer#99 and
   driver-onboarding#52.
