@@ -91,9 +91,9 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## Next steps
 
-1. Avara, foundrae-blackridge, indie-ridge and savannahfriedkin each have a `todo` issue to link their
-   team-memory folder from `CLAUDE.md`. Palmers, LaPointe and The-Gathery have no team-memory docs
-   yet, so they wait until the docs are set up (#145).
+1. Seven client repos each have a `todo` issue to link their team-memory folder from `CLAUDE.md`.
+   On Palmers, LaPointe and The-Gathery the folder has no team-memory docs yet, so that to-do sets
+   them up first or waits. Team-Laird and studio-sulzer (paused) and primavera-shopify-theme have none.
 2. Settle the open decisions above.
 
 ## Pointers
