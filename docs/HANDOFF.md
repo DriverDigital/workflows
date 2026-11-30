@@ -7,6 +7,9 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 ## In flight
 
 - **v1.23.0 is released and waved**, and the pin audit reads converged.
+- **This branch's draft PR needs a release and a wave**: the validate job runs `typecheck` (#166),
+  `dependabot-report` loses its paused case (#168), and the implementer opens an issue's links (#170)
+  and renders the ticket's Figma frame and reads its pinned comments (#151).
 - **thegathery-rcyc now stages production builds** like the other Vercel sites: auto-assign is off
   and the `main` branch alias is on its Turnstile widget. Its own docs still say a push to `main`
   deploys to production (thegathery-rcyc#7).
@@ -16,9 +19,9 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## Blocked or gated
 
-- **Real tickets through driver-engineering-app** wait on its security hardening pass.
-- **WebSearch/WebFetch** stay off until anthropics/claude-code-action#690 is fixed. The action floats
-  on `v1`, so the fix arrives on its own; then remove the caveat comment in `claude.yml`.
+- **Store access for the implementer** waits on driver-engineering-app's Admin API gate (its PR #7)
+  and #169. No repo holds the app's credentials, so every implementer run logs the store-tooling
+  skip line; that is expected.
 
 ## Open decisions
 
@@ -39,8 +42,7 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
   goes unanswered again, file it.
 - **`maintenance-paused` switches Dependabot off** (`docs/branch-model.md`). Eleven paused repos
   are archived. Team-Laird and studio-sulzer stay on the kit with no `dependabot.yml` and their alerts
-  and security updates off. `dependabot-report`'s unassigned case for a paused repo is unreachable
-  (#168).
+  and security updates off.
 - **The Node-pin to-dos** (from #86) have merged on every repo still on the kit, foundrae's
   `main-development` included.
 - **Stores at Shopify's 100-theme limit.** LittleMe hit it (LittleMe#61's push failed). While the
@@ -69,9 +71,6 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
   published; check the Morocco store's admin.
 - **The first real ticket through the implementer.** The guard steps should stay quiet; if one
   fires, the failure note lands on the issue and, on a private repo, the transcript is in the run log.
-  On Avara the log must read `Provisioned store 'avara'` and the "Mint the store token as a log mask"
-  step must pass with no warning (from v1.23.0 it also swaps the app credentials for the token), and
-  a store call from Claude must still work. Never print the token cache or the env file to prove it.
 - **Figma fidelity runs need the `figma` label.** A theme PR opened before the v1.22.0 wave keeps the
   old, unlabelled agent copy on its branch until it merges `main`. The first ticket with a design
   should show the label on its PR and one fidelity check.
@@ -79,11 +78,21 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
   theme when it closes: `shopify-theme.yml`'s cleanup deletes every non-live theme named after the
   head branch. None exists today (a foundrae `main-development` → `main` PR would be the first); the
   next push would recreate the theme under a new id.
+- **The first implementer run after the release that allows WebFetch** (#170 stays open until then).
+  In the run log, the init message's `tools` lists `WebFetch` and `WebSearch`, a fetch returns
+  content, and `permission_denials` is empty. Check WebSearch on its own: the subscription login may
+  not get it. If WebFetch is refused, the prompt falls back to `curl`.
+- **Dependabot security updates are new on nine repos** (the `Dependabot only` configuration,
+  `docs/fleet-operations.md`): Palmers, foundrae-blackridge, indie-ridge, The-Gathery,
+  thegathery-rcyc, driver-onboarding, ticket-assets, pages and indie-ridge-prototype. Expect a first
+  batch of security PRs through validate and report.
 - **A red validate on an old Dependabot PR** clears on `@dependabot rebase` or any push.
 
 ## Next steps
 
-1. Each client repo adds its team-memory folder link to `CLAUDE.md` by hand (#145).
+1. Seven client repos each have a `todo` issue to link their team-memory folder from `CLAUDE.md`.
+   On Palmers, LaPointe and The-Gathery the folder has no team-memory docs yet, so that to-do sets
+   them up first or waits. Team-Laird and studio-sulzer (paused) and primavera-shopify-theme have none.
 2. Settle the open decisions above.
 
 ## Pointers

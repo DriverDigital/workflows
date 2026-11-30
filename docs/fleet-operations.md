@@ -180,6 +180,11 @@ Every active repo, under Settings → General → Pull Requests:
 - **Allow GitHub Actions to create and approve pull requests on** (Settings → Actions → General,
   on at org level). `dependabot-report`'s approval needs it; with it off, a safe Dependabot PR waits
   for its reviewer.
+- **Dependabot alerts and security updates on** (Settings → Advanced Security), through the org code
+  security configuration `Dependabot only`: dependency graph, alerts and security updates, nothing
+  paid. It is the default for new private repos; attach it to an existing one under Organization
+  settings → Advanced Security → Configurations. A paused repo has it detached and both features off
+  ([branch model](branch-model.md)).
 - **Automatically delete head branches on every site repo** (one with a platform topic), except
   foundrae-blackridge, which keeps long-lived branches such as `main-development` and `testparty/*` that
   open PRs use as heads. Branch protection keeps a protected head branch, so merges between Palmers'

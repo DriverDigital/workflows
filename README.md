@@ -21,8 +21,8 @@ subset of these conventions: [`CLAUDE.md`](CLAUDE.md).
 | Repo | Role |
 |---|---|
 | **workflows** (this repo, public) | The GitHub rails the fleet runs (the implementer, Dependabot, platform deploys) and the kit each repo takes by its tier. |
-| [**driver-agents**](https://github.com/DriverDigital/driver-agents) (private) | The pipeline dispatcher, the Shopify admin-tool wrapper and the canonical Shopify instructions (the implementer clones its `main`), the read-only Figma and Bonsai MCP servers, Macroscope's policy (`.macroscope/`: the ignore file and Check Run agents every repo inherits) and the nightly audit publisher. |
-| [**driver-engineering-app**](https://github.com/DriverDigital/driver-engineering-app) (private) | The "Driver Engineering" Shopify app installed in each client org. Its client id and secret are the credentials the implementer's store tooling mints Admin API tokens from, and its app home shows clients what the agents did. |
+| [**driver-agents**](https://github.com/DriverDigital/driver-agents) (private) | The pipeline dispatcher, the Shopify admin-tool wrapper and the canonical Shopify instructions (the implementer clones its `main`), the read-only Figma and Bonsai MCP servers, Macroscope's policy (`.macroscope/`: the ignore file and Check Run agents every repo inherits) and the nightly audit publisher (disabled for now). |
+| [**driver-engineering-app**](https://github.com/DriverDigital/driver-engineering-app) (private) | The "Driver Engineering" Shopify app: the implementer's store tooling mints Admin API tokens from its client id and secret, and its app home shows clients what the agents did. It is installed on no store until its Admin API gate ships (#169). |
 
 How a ticket becomes a merged change:
 
@@ -71,7 +71,7 @@ How a ticket becomes a merged change:
 | Reusable (`.github/workflows/`) | Privilege | Caller trigger | Job |
 |---|---|---|---|
 | `claude.yml` | OAuth token, PAT, optional store, alert and Figma secrets; write token | `issues` opened, `issue_comment` created, `pull_request_review` submitted, `pull_request_review_comment` created | The implementer, on private repos only (it fails the run on a public one). An `@claude`'d issue becomes a dev-linked branch and a PR; `@claude` on a PR runs tag mode on its branch. |
-| `dependabot-validate.yml` | **none** (credential-less) | `pull_request` | Install, build, test (plus optional theme check and dev smoke) and npm registry facts → an inert artifact. Non-Dependabot PRs pass green. |
+| `dependabot-validate.yml` | **none** (credential-less) | `pull_request` | Install, build, typecheck, test (plus optional theme check and dev smoke) and npm registry facts → an inert artifact. Non-Dependabot PRs pass green. |
 | `dependabot-report.yml` | PAT + OAuth token; write token (approval, check) | `workflow_run` on `Dependabot validate` | Reads the artifact, posts a verdict comment and a `Dependabot verdict` check. A safe verdict on a patch or minor npm update approves the PR and enables auto-merge, except on a Vercel site; anything else requests a human reviewer and assigns them. |
 | `dependabot-keep-current.yml` | PAT (its token is read-only) | `pull_request` closed; `workflow_dispatch`, which the wave sends after its pushes | After a merge or a wave push, asks Dependabot to rebase its PRs on that base that conflict, or that fell behind on a branch requiring up-to-date merges. Inert otherwise. |
 | `shopify-theme.yml` | theme token; GitHub token with `pull-requests: write` (the PR description link) and `read` (the preview gate) | `pull_request` to and `push` on `main` / `main-*` | Shopify sites: an unpublished preview theme `DRIVER/<branch>` per PR (none for a PR that changes no theme files) and per release branch. The build runs in a job with no secrets. |
@@ -216,8 +216,8 @@ could rewrite, and never from the PR body, which Dependabot truncates on a large
 any 0.0.x change and a prerelease count as majors, and a message whose bump lines do not match its
 dependency list is not eligible. A Vercel site waits because Vercel blocks the build of a merge by
 `driver-digital-agents`, which has no seat on the team (#157). Majors and every other case wait for
-the reviewer, who is also assigned, except on a repo with the `maintenance-paused` topic, where they
-wait unassigned (such a repo normally has no Dependabot at all: [branch model](docs/branch-model.md)); Dependabot itself assigns no one. The `Dependabot verdict` check
+the reviewer, who is also assigned; Dependabot itself assigns no one. A `maintenance-paused` repo has
+no Dependabot at all ([branch model](docs/branch-model.md)). The `Dependabot verdict` check
 is not required in branch protection: human PRs never get one.
 
 The validate stub's `name:` stays byte-identical (`Dependabot validate`) in every repo, because
@@ -231,6 +231,7 @@ variable, which also names the implementer's reviewer on an issue with no Bonsai
 {
   "install": "npm ci",
   "build": "npm run build",
+  "typecheck": "npm run typecheck",
   "test": "npm test",
   "themeCheck": "npx @shopify/cli theme check --fail-level error",
   "dev": "npm run dev",
@@ -241,8 +242,8 @@ variable, which also names the implementer's reviewer on an issue with no Bonsai
 
 All keys are optional. Node comes from `.node-version`, else `.nvmrc`, else `package.json`
 (`volta.node`, then `engines.node`), else the runner's default. The package manager comes from the lockfile (`pnpm`,
-`yarn`, else npm, the house default). `build` and `test` run only if those `package.json` scripts
-exist unless the override sets them; `themeCheck` and `dev` run only if configured.
+`yarn`, else npm, the house default). `build`, `typecheck` and `test` run only if those `package.json`
+scripts exist unless the override sets them; `themeCheck` and `dev` run only if configured.
 
 ## Required checks
 

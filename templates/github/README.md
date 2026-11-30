@@ -30,8 +30,8 @@ place the version is recorded.
 | File | Rail |
 |---|---|
 | `claude.yml` | The implementer, on private repos with the `agents-pipeline` topic; the reusable fails the run on a public repo. On an `@claude`'d issue it creates a **development-linked branch** `issue-<n>` from the issue's `Target branch:` (else the default branch), honours an "Instructions from the ticket" section, implements, pre-reviews its own diff with the built-in `/code-review`, and opens a **real PR** whose body carries `Closes #n`, a `Bonsai task:` line, a `Figma:` line when the issue links a design, a `How to QA` section when the issue states acceptance criteria, and a `Pre-review:` line. When the issue carries the `figma` label, the workflow adds it to the PR, so Macroscope runs its design fidelity check; the wave creates the label in every kit repo. The model requests no reviewer. The dispatcher requests the ticket's reviewer at hand-off; on an issue with no Bonsai task the workflow requests its author. Either is requested only when driver-agents `pipeline/reviewers.json` lists them, and the no-ticket path falls back to `PR_REVIEWER_HANDLE`. `@claude` on a PR (standalone comment, review, or inline comment) runs tag mode on its branch. Issue runs carry no attribution trailer on commits and no PR footer; a human's tag-mode `@claude` can add a `Co-authored-by` naming that person. The stub holds the triggers, a coarse `@claude` filter, the concurrency group, the permissions and `secrets: inherit`; the actor gate and everything else are in the reusable. |
-| `dependabot-validate.yml` | Credential-less install/build/test → uploads an inert artifact. Carries **no `secrets:` line** — deliberate, do not add one. |
-| `dependabot-report.yml` | Private repos. Reasons over that artifact → verdict comment and `Dependabot verdict` check. A safe verdict on a patch or minor npm update approves the PR and enables auto-merge, except on a Vercel site; anything else requests a human reviewer and assigns them, unless the repo has the `maintenance-paused` topic. Passes the reusable its three secrets by name, never `inherit`, so a repo's own credentials stay out of a job that reads Dependabot output. |
+| `dependabot-validate.yml` | Credential-less install/build/typecheck/test → uploads an inert artifact. Carries **no `secrets:` line** — deliberate, do not add one. |
+| `dependabot-report.yml` | Private repos. Reasons over that artifact → verdict comment and `Dependabot verdict` check. A safe verdict on a patch or minor npm update approves the PR and enables auto-merge, except on a Vercel site; anything else requests a human reviewer and assigns them. Passes the reusable its three secrets by name, never `inherit`, so a repo's own credentials stay out of a job that reads Dependabot output. |
 | `dependabot-keep-current.yml` | Private repos. After a merge, or when the fleet wave dispatches it after a push, asks Dependabot to rebase its PRs on that base that conflict, or that fell behind on a branch requiring up-to-date merges. Inert otherwise. |
 
 ### Platform stubs (one platform each)
@@ -109,7 +109,9 @@ every merge.
    - **variable** `PR_REVIEWER_HANDLE` to override the reviewer requested by the
      Dependabot-report rail and by the implementer on an issue with no Bonsai task (default
      `mcarter-astronautdev`).
-   - **Shopify admin tooling** — only for repos with a store. Set all three secrets
+   - **Shopify admin tooling** — paused: the Driver Engineering app is installed on no store until
+     its Admin API gate ships (#169), so add no store credentials to any repo. Once it ships, and only
+     for repos with a store: set all three secrets
      `DRIVER_ENGINEERING_APP_CLIENT_ID`, `DRIVER_ENGINEERING_APP_CLIENT_SECRET`, `SHOPIFY_STORE` (the
      myshopify domain) **and** the repository **variable** `SHOPIFY_STORE_NAME` to the store handle.
      Leave the variable unset and the provisioning step self-skips cleanly.
