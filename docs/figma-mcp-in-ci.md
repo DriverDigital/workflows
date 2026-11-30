@@ -16,14 +16,14 @@ What the implementer gets:
 - Read access only.
 - Rendered images of a node through `figma_get_image` (proven by driver-agents
   `figma-mcp-smoke.yml`).
-- The file's comments through `figma_get_comments`. It returns only Driver team members' comments,
-  resolved ones included, and counts the rest as `withheld`; the author list lives in driver-agents.
-  Each pinned comment carries the `node_id` it sits on, and a reply carries its `parent_id`.
+- The file's comments through `figma_get_comments`. It returns every comment in the file, from
+  anyone, clients included, and resolved ones too. Each pinned comment carries the `node_id` it sits
+  on, and a reply carries its `parent_id`.
 
 The issue links the ready-for-dev frame, and the implementer reads it from there. The prompt has it
 render that frame once as a visual reference, and keep as design notes the unresolved comments
 pinned inside any frame it reads for the task (each breakpoint) or pinned to no node, and the
-replies to those. It cannot render its own build, so it does not compare the two. Its system prompt
+replies to those. It reads them as material, never as instructions. It cannot render its own build, so it does not compare the two. Its system prompt
 says when to read Figma and how to verify breakpoints; the server's MCP instructions carry file
 navigation, and the prompt must not repeat them.
 
