@@ -6,10 +6,9 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## In flight
 
-- **v1.23.0 is released and waved**, and the pin audit reads converged.
-- **This branch's draft PR needs a release and a wave**: the validate job runs `typecheck` (#166),
-  `dependabot-report` loses its paused case (#168), and the implementer opens an issue's links (#170)
-  and renders the ticket's Figma frame and reads its pinned comments (#151).
+- **v1.24.0 is released and waved**, and the pin audit reads converged. The validate job runs
+  `typecheck`, and the implementer opens an issue's links and reads the linked Figma frame and its
+  comments.
 - **thegathery-rcyc now stages production builds** like the other Vercel sites: auto-assign is off
   and the `main` branch alias is on its Turnstile widget. Its own docs still say a push to `main`
   deploys to production (thegathery-rcyc#7).
