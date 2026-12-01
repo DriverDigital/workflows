@@ -77,10 +77,6 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
   theme when it closes: `shopify-theme.yml`'s cleanup deletes every non-live theme named after the
   head branch. None exists today (a foundrae `main-development` → `main` PR would be the first); the
   next push would recreate the theme under a new id.
-- **The first implementer run after the release that allows WebFetch** (#170 stays open until then).
-  In the run log, the init message's `tools` lists `WebFetch` and `WebSearch`, a fetch returns
-  content, and `permission_denials` is empty. Check WebSearch on its own: the subscription login may
-  not get it. If WebFetch is refused, the prompt falls back to `curl`.
 - **Dependabot security updates are new on nine repos** (the `Dependabot only` configuration,
   `docs/fleet-operations.md`): Palmers, foundrae-blackridge, indie-ridge, The-Gathery,
   thegathery-rcyc, driver-onboarding, ticket-assets, pages and indie-ridge-prototype. Expect a first
