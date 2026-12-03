@@ -18,15 +18,16 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## Blocked or gated
 
-- **Store access for the implementer** waits on driver-engineering-app's Admin API gate (its PR #7)
+- **Store access for the implementer** waits on driver-engineering-app's Admin API gate (planned in its merged PR #7, not built yet)
   and #169. No repo holds the app's credentials, so every implementer run logs the store-tooling
   skip line; that is expected.
 
 ## Open decisions
 
 - **npm or pnpm (#132).** Weighed on its own, not tied to the next wave.
-- **#79 (ticket-assets screenshots) is tabled** until #95's Figma paragraph has run on real tickets
-  (driver-agents #47 is the live test). `AGENTS_GH_PAT` can read `ticket-assets` if it is needed.
+- **#79 (ticket-assets screenshots) is ready to decide.** It waited for the Figma reading to run on a
+  real ticket, which it did on Avara PR #278 (driver-agents #47, closed). `AGENTS_GH_PAT` can read
+  `ticket-assets` if it is needed.
 - **Macroscope's policy on public repos.** Its docs do not say whether a private policy repo serves a
   public one. Set the policy on vite-plugin-shopify-clean and open a PR touching only an ignored path
   to find out, if the public repos should share it.
