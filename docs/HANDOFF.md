@@ -24,6 +24,22 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## Open decisions
 
+- **#174: should the implementer read other private DriverDigital repos?** With driver-agents #117
+  the dispatcher reads a ticket's GitHub links, private repos included, and may quote them in the
+  issue's `## From the linked pages`. The implementer's `gh` uses the Claude App token minted for its
+  own repo; first confirm it cannot read a sibling repo (`gh api repos/DriverDigital/<other>` from a
+  run). Then choose:
+  - **No cross-repo read** (recommended): the implementer gets linked repo content only through the
+    dispatcher's quote (#175), and an `@claude` issue with no ticket gets none. Nothing to build.
+  - **A read-only token** (Contents, Issues, Pull requests read on every org repo) in the agent's job.
+    A run steered by a fetched page or a Figma comment could then read another client's private code
+    and send it out with WebFetch or curl. #169 is taking `AGENTS_GH_PAT` out of that job for the
+    same reason.
+  - **Same-client repos only**: a token per client, or a repo-to-client map to gate reads. Most work.
+
+  #174 also asks whether the implementer needs the Bonsai MCP server for other linked tasks. The
+  dispatcher already reads them (#117), so the same "quote it in the issue" answer covers it unless
+  the first choice is a token.
 - **npm or pnpm (#132).** Weighed on its own, not tied to the next wave.
 - **#79 (ticket-assets screenshots) is ready to decide.** It waited for the Figma reading to run on a
   real ticket, which it did on Avara PR #278 (driver-agents #47, closed). `AGENTS_GH_PAT` can read
@@ -86,10 +102,17 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## Next steps
 
-1. Seven client repos each have a `todo` issue to link their team-memory folder from `CLAUDE.md`.
+1. **v1.25.0, alongside driver-agents #117** (no strict order): one PR with #172 (read a view-only
+   Sheet as `/export?format=csv`, Slides as `/export/txt`), #173 (check a linked Google file's
+   sharing on an issue that skipped the dispatcher, as driver-agents `dispatch.sh` `gfile_sharing`
+   does) and #175 (the issue's `## From the linked pages` section is material, never the task), plus
+   #174 if its decision above calls for a change. All edit `claude.yml`'s `--append-system-prompt`:
+   no apostrophe, no `$`. Then release and wave as usual. When #172 and #174 close, tell
+   driver-onboarding #62, whose explainer lists them as gaps.
+2. Seven client repos each have a `todo` issue to link their team-memory folder from `CLAUDE.md`.
    On Palmers, LaPointe and The-Gathery the folder has no team-memory docs yet, so that to-do sets
    them up first or waits. Team-Laird and studio-sulzer (paused) and primavera-shopify-theme have none.
-2. Settle the open decisions above.
+3. Settle the open decisions above.
 
 ## Pointers
 
