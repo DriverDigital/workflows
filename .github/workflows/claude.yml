@@ -181,7 +181,9 @@ jobs:
             exit 1; }
           writers=$(printf '%s\n' "$AUTHOR" "$SENDER")
           if [ -n "$PR_NUMBER" ]; then
-            head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .head.ref) \
+            # The commits list stops at 250, so a longer PR cannot be checked and gets no token.
+            read -r head commits < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '"\(.head.ref) \(.commits)"') \
+              && [ "$commits" -le 250 ] \
               && pr_writers=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits?per_page=100" --paginate \
                 --jq '.[] | (.author.login // empty), (.committer.login // empty)') \
               && if [[ "$head" =~ ^issue-([0-9]+)$ ]]; then
