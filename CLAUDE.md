@@ -124,7 +124,9 @@ needs neither: repos inherit it from driver-agents, Macroscope's policy repo. Wa
   includes everyone.
 - The implementer's Claude step holds `AGENTS_GH_READ_ONLY_PAT`, never `AGENTS_GH_PAT`: the model can
   be misled, and a token that writes issues as `driver-digital-agents` would let it start an
-  implementer run in another repo through the actor gate.
+  implementer run in another repo through the actor gate. The read token reaches every private org
+  repo, so the trusted-authors step gives it only to a run whose issue or PR and whose request come
+  from no outside collaborator, and drops outside collaborators' comments from that run.
 - `GH_TOKEN` on `gh` steps is `AGENTS_GH_PAT` (`driver-digital-agents`). Deliberate exceptions use the
   default token: `claude.yml`'s trusted-authors check, its no-PR check, its `figma` label step and its
   failed-run notice (posts as github-actions[bot] so it cannot re-trigger the workflow), the kit's `close-linked-issues.yml`,

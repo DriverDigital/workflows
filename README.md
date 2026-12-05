@@ -189,8 +189,9 @@ needs no secret setup: `CLAUDE_CODE_OAUTH_TOKEN` (subscription billing), `AGENTS
 requests write, so it can merge; only the `dependabot-report` stub passes it, to enable auto-merge on
 a safe verdict, and `AGENTS_GH_PAT` stays unable to push code. `AGENTS_GH_READ_ONLY_PAT` reads
 Contents, Issues and Pull requests on every private org repo and writes nothing. The implementer's
-Claude step holds it, to read linked pages in other DriverDigital repos; that step never holds
-`AGENTS_GH_PAT`, which writes issues as the dispatcher the actor gate trusts. `BONSAI_API_KEY` (the dispatcher's) goes to selected
+Claude step holds it, to read linked pages in other DriverDigital repos, except on a run an outside
+collaborator wrote or asked for; that step never holds `AGENTS_GH_PAT`, which writes issues as the
+dispatcher the actor gate trusts. `BONSAI_API_KEY` (the dispatcher's) goes to selected
 repos only. Store repos add their own store
 secrets and the `SHOPIFY_STORE_NAME` variable (kit README, install step 2). This repo's own
 `lint.yml` reads driver-agents with `DRIVER_AGENTS_READ_TOKEN`, a repository secret: a fine-grained
