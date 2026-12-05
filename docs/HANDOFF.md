@@ -93,8 +93,8 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
    #174, decided: the implementer reads other DriverDigital repos with its own **read-only** token
    (Contents, Issues and Pull requests read on every org repo), never `AGENTS_GH_PAT`. That PAT can
    write issues as `driver-digital-agents`, whom the actor gate trusts, so a misled run could start
-   an implementer run in another repo; #169 keeps it out of the agent's job. The CTO creates the
-   fine-grained token in `driver-digital-agents` and stores it as an org secret before the release;
+   an implementer run in another repo; #169 keeps it out of the agent's job. The token is the org
+   secret `AGENTS_GH_READ_ONLY_PAT` (Contents, Issues, Metadata read; Pull requests read to add);
    the stub passes it and the prompt says when to use it (linked DriverDigital pages only). Linked
    Bonsai tasks need no MCP server: the dispatcher reads them and quotes them in the issue. The
    prompt edits go in `claude.yml`'s `--append-system-prompt`: no apostrophe, no `$`. Then release and wave as usual. When #172 and #174 close, tell
