@@ -27,6 +27,6 @@ jobs:
       (github.event_name == 'pull_request' &&
        github.event.pull_request.user.login != 'dependabot[bot]' &&
        github.event.pull_request.head.repo.full_name == github.repository)
-    uses: DriverDigital/workflows/.github/workflows/shopify-theme.yml@74c64058f79f3e40d087fc5f70705c37acd1c7d6 # v1.24.0
+    uses: DriverDigital/workflows/.github/workflows/shopify-theme.yml@039a282dab2b64b200a9f0903e29c7ad9d926466 # v1.25.0
     # inherit, not a map: environment secrets (Palmers) cannot be passed by name.
     secrets: inherit

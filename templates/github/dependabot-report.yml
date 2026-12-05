@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   report:
-    uses: DriverDigital/workflows/.github/workflows/dependabot-report.yml@74c64058f79f3e40d087fc5f70705c37acd1c7d6 # v1.24.0
+    uses: DriverDigital/workflows/.github/workflows/dependabot-report.yml@039a282dab2b64b200a9f0903e29c7ad9d926466 # v1.25.0
     with:
       triggering-run-id: ${{ github.event.workflow_run.id }}
       head-repository: ${{ github.event.workflow_run.head_repository.full_name }}
