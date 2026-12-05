@@ -33,6 +33,11 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## Watch-items
 
+- **The first implementer run on Avara or foundrae-blackridge with an outside collaborator involved.**
+  Its trusted-authors step should log "No org-wide read token", and the PR should say what it could
+  not read. On a member's run there, outside collaborators' comments no longer reach the model; if a
+  reviewer expects it to act on one, that is why.
+
 - **The first auto-merges on the other repos.** A PR whose head is a merge from "Update branch" waits
   for a person by design. A merge that starts no push run on its merge commit means
   `DEPENDABOT_MERGE_TOKEN` lost its org approval or its access.
