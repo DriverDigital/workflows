@@ -9,9 +9,8 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 - **v1.25.0 is released and waved**, and the pin audit reads converged. The implementer reads
   Sheets and Slides, checks a Google file's sharing before reading it, reads other DriverDigital
   repos and ticket-assets screenshots with `AGENTS_GH_READ_ONLY_PAT`, and treats `## From the linked
-  pages` as material. A test on Driver-Digital-Website#213 read a private sibling file, a view-only
-  Sheet and a ticket-assets PNG. The token is withheld from runs an outside collaborator wrote or
-  asked for (foundrae-blackridge and Avara have outside collaborators).
+  pages` as material. The token is withheld from runs an outside collaborator wrote or asked for
+  (foundrae-blackridge and Avara have outside collaborators).
 - **thegathery-rcyc now stages production builds** like the other Vercel sites: auto-assign is off
   and the `main` branch alias is on its Turnstile widget. Its own docs still say a push to `main`
   deploys to production (thegathery-rcyc#7).
