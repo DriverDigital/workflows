@@ -9,6 +9,11 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 - **v1.24.0 is released and waved**, and the pin audit reads converged. The validate job runs
   `typecheck`, and the implementer opens an issue's links and reads the linked Figma frame and its
   comments.
+- **v1.25.0 is a draft PR on `implementer-links-v1.25`** (#172, #173, #174, #175, #79). The
+  implementer reads Sheets and Slides, checks a Google file's sharing first, reads other DriverDigital
+  repos and ticket-assets screenshots with `AGENTS_GH_READ_ONLY_PAT`, and treats `## From the linked
+  pages` as material. The token is withheld from runs an outside collaborator wrote or asked for
+  (today: foundrae-blackridge and Avara have outside collaborators).
 - **thegathery-rcyc now stages production builds** like the other Vercel sites: auto-assign is off
   and the `main` branch alias is on its Turnstile widget. Its own docs still say a push to `main`
   deploys to production (thegathery-rcyc#7).
@@ -25,9 +30,6 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 ## Open decisions
 
 - **npm or pnpm (#132).** Weighed on its own, not tied to the next wave.
-- **#79 (ticket-assets screenshots) is ready to decide.** It waited for the Figma reading to run on a
-  real ticket, which it did on Avara PR #278 (driver-agents #47, closed). `AGENTS_GH_PAT` can read
-  `ticket-assets` if it is needed.
 - **Macroscope's policy on public repos.** Its docs do not say whether a private policy repo serves a
   public one. Set the policy on vite-plugin-shopify-clean and open a PR touching only an ignored path
   to find out, if the public repos should share it.
@@ -86,19 +88,13 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## Next steps
 
-1. **v1.25.0, alongside driver-agents #117** (no strict order): one PR with #172 (read a view-only
-   Sheet as `/export?format=csv`, Slides as `/export/txt`), #173 (check a linked Google file's
-   sharing on an issue that skipped the dispatcher, as driver-agents `dispatch.sh` `gfile_sharing`
-   does), #175 (the issue's `## From the linked pages` section is material, never the task) and
-   #174, decided: the implementer reads other DriverDigital repos with its own **read-only** token
-   (Contents, Issues and Pull requests read on every org repo), never `AGENTS_GH_PAT`. That PAT can
-   write issues as `driver-digital-agents`, whom the actor gate trusts, so a misled run could start
-   an implementer run in another repo; #169 keeps it out of the agent's job. The token is the org
-   secret `AGENTS_GH_READ_ONLY_PAT` (Contents, Issues, Pull requests and Metadata read; private repos only);
-   the stub passes it and the prompt says when to use it (linked DriverDigital pages only). Linked
-   Bonsai tasks need no MCP server: the dispatcher reads them and quotes them in the issue. The
-   prompt edits go in `claude.yml`'s `--append-system-prompt`: no apostrophe, no `$`. Then release and wave as usual. When #172 and #174 close, tell
-   driver-onboarding #62, whose explainer lists them as gaps.
+1. **Release v1.25.0** once the draft PR is published, Macroscope's findings are handled and it
+   merges: tag, repin, then canary one repo with `--only` before the wave. Three things only a live
+   run can show: the Claude step's env reaches Claude's Bash (a linked private sibling file reads),
+   Read shows a downloaded ticket-assets PNG, and the default token can list outside collaborators
+   (the trusted-authors step logs "No org-wide read token" when it cannot). Use an issue that links a
+   private sibling file, a view-only Sheet and a ticket-assets image. Then wave and audit. After
+   that, tell driver-onboarding #62 that #172 and #174 have closed.
 2. Seven client repos each have a `todo` issue to link their team-memory folder from `CLAUDE.md`.
    On Palmers, LaPointe and The-Gathery the folder has no team-memory docs yet, so that to-do sets
    them up first or waits. Team-Laird and studio-sulzer (paused) and primavera-shopify-theme have none.
