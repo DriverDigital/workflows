@@ -184,10 +184,14 @@ Two refs stay manual: the `DriverDigital/workflows` stub pins (the wave) and the
 
 Org-level Actions secrets, visible to every private repo and to no public one, so a new private repo
 needs no secret setup: `CLAUDE_CODE_OAUTH_TOKEN` (subscription billing), `AGENTS_GH_PAT`,
-`FIGMA_MCP_SECRET`, `SHOPIFY_ALERT_WEBHOOK` and `DEPENDABOT_MERGE_TOKEN`. The last is a second
-`driver-digital-agents` fine-grained PAT with Contents and Pull requests write, so it can merge; only
-the `dependabot-report` stub passes it, to enable auto-merge on a safe verdict, and `AGENTS_GH_PAT`
-stays unable to push code. `BONSAI_API_KEY` (the dispatcher's) goes to selected
+`FIGMA_MCP_SECRET`, `SHOPIFY_ALERT_WEBHOOK`, `DEPENDABOT_MERGE_TOKEN` and `AGENTS_GH_READ_ONLY_PAT`.
+`DEPENDABOT_MERGE_TOKEN` is a second `driver-digital-agents` fine-grained PAT with Contents and Pull
+requests write, so it can merge; only the `dependabot-report` stub passes it, to enable auto-merge on
+a safe verdict, and `AGENTS_GH_PAT` stays unable to push code. `AGENTS_GH_READ_ONLY_PAT` reads
+Contents, Issues and Pull requests on every private org repo and writes nothing. The implementer's
+Claude step holds it, to read linked pages in other DriverDigital repos, except on a run an outside
+collaborator wrote or asked for; that step never holds `AGENTS_GH_PAT`, which writes issues as the
+dispatcher the actor gate trusts. `BONSAI_API_KEY` (the dispatcher's) goes to selected
 repos only. Store repos add their own store
 secrets and the `SHOPIFY_STORE_NAME` variable (kit README, install step 2). This repo's own
 `lint.yml` reads driver-agents with `DRIVER_AGENTS_READ_TOKEN`, a repository secret: a fine-grained
