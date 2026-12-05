@@ -101,6 +101,9 @@ every merge.
      a safe verdict. If it is absent, a safe Dependabot PR waits for its reviewer.
    - `FIGMA_MCP_SECRET` — the bearer for driver-agents' Figma MCP server, which the implementer
      reads design files through (`../../docs/figma-mcp-in-ci.md`).
+   - `AGENTS_GH_READ_ONLY_PAT` — a read-only fine-grained PAT on every private org repo. The
+     implementer reads linked pages in other DriverDigital repos with it, ticket-assets screenshots
+     included. If it is absent, it says in the PR that it could not read them.
    - `SHOPIFY_ALERT_WEBHOOK` — destructive, failed or refused store-tool calls alert to
      `#driver-agents-status` through it, labeled with the run URL. If it is ever absent, alerts are
      silently off and nothing else changes.
