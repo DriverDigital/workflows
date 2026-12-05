@@ -6,14 +6,12 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## In flight
 
-- **v1.24.0 is released and waved**, and the pin audit reads converged. The validate job runs
-  `typecheck`, and the implementer opens an issue's links and reads the linked Figma frame and its
-  comments.
-- **v1.25.0 is a draft PR on `implementer-links-v1.25`** (#172, #173, #174, #175, #79). The
-  implementer reads Sheets and Slides, checks a Google file's sharing first, reads other DriverDigital
+- **v1.25.0 is released and waved**, and the pin audit reads converged. The implementer reads
+  Sheets and Slides, checks a Google file's sharing before reading it, reads other DriverDigital
   repos and ticket-assets screenshots with `AGENTS_GH_READ_ONLY_PAT`, and treats `## From the linked
-  pages` as material. The token is withheld from runs an outside collaborator wrote or asked for
-  (today: foundrae-blackridge and Avara have outside collaborators).
+  pages` as material. A test on Driver-Digital-Website#213 read a private sibling file, a view-only
+  Sheet and a ticket-assets PNG. The token is withheld from runs an outside collaborator wrote or
+  asked for (foundrae-blackridge and Avara have outside collaborators).
 - **thegathery-rcyc now stages production builds** like the other Vercel sites: auto-assign is off
   and the `main` branch alias is on its Turnstile widget. Its own docs still say a push to `main`
   deploys to production (thegathery-rcyc#7).
@@ -88,17 +86,10 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## Next steps
 
-1. **Release v1.25.0** once the draft PR is published, Macroscope's findings are handled and it
-   merges: tag, repin, then canary one repo with `--only` before the wave. Three things only a live
-   run can show: the Claude step's env reaches Claude's Bash (a linked private sibling file reads),
-   Read shows a downloaded ticket-assets PNG, and the default token can list outside collaborators
-   (the trusted-authors step logs "No org-wide read token" when it cannot). Use an issue that links a
-   private sibling file, a view-only Sheet and a ticket-assets image. Then wave and audit. After
-   that, tell driver-onboarding #62 that #172 and #174 have closed.
-2. Seven client repos each have a `todo` issue to link their team-memory folder from `CLAUDE.md`.
+1. Seven client repos each have a `todo` issue to link their team-memory folder from `CLAUDE.md`.
    On Palmers, LaPointe and The-Gathery the folder has no team-memory docs yet, so that to-do sets
    them up first or waits. Team-Laird and studio-sulzer (paused) and primavera-shopify-theme have none.
-3. Settle the open decisions above.
+2. Settle the open decisions above.
 
 ## Pointers
 
