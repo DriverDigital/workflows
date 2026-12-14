@@ -5,7 +5,7 @@ name: Shopify theme (reusable)
 #                              and put its preview and editor links at the top of the PR description;
 #                              skipped for a PR that changes no theme files; also run the static
 #                              a11y/SEO rules when the repo has .github/theme-rules.json (job `rules`)
-#   pull_request, closed      delete DRIVER/<head branch>
+#   pull_request, closed       delete DRIVER/<head branch>
 #   push to main / main-*      build, then push DRIVER/<branch> (the stub skips Shopify's sync commits)
 # A theme is looked up by name and never a live one: a live theme that happens to carry the name is
 # left alone and an unpublished copy is created beside it. Nothing here ever publishes.

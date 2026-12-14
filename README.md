@@ -256,8 +256,9 @@ PR that changes theme files or this config, in a repo that has the file; without
 with a notice. The file is the checker's own config: which files are the repo's (`ours_prefixes`,
 `ours_dirs`), each rule's mode, accepted `known` findings and the rest, documented at the top of the
 script. The job checks out this repo at `job.workflow_sha`, the commit the caller's stub pins, so a
-rule change reaches a repo only with a release and repin. It is report-only: findings warn and the
-job passes, while a checker that cannot run (a bad config, exit 2) fails it. `lint.yml` runs the
+rule change reaches a repo only with a release and repin. It is report-only: the job passes
+whatever it finds (a `block` rule's findings add a run warning, a `warn` rule's only reach the log),
+while a checker that cannot run (a bad config, exit 2) fails it. `lint.yml` runs the
 mutation suite, `tools/theme-rules/test-a11y-seo.py`.
 
 ## Required checks
