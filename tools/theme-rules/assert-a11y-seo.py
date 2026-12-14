@@ -339,8 +339,10 @@ def rule_no_shopify_scheme_in_href(ctx):
 
 
 def rule_no_innerhtml_injection(ctx):
-    """DOM APIs over innerHTML. Clearing with '' is fine; building markup from data is not."""
-    assignment = re.compile(r"\.innerHTML\s*=(?!=)\s*([^;\n]*)")
+    """DOM APIs over innerHTML. Clearing with '' is fine; building markup from data, with = or +=,
+    is not."""
+    assignment = re.compile(r"\.innerHTML\s*(?:\+=|=(?!=))\s*([^;\n]*)")
+    clears = re.compile(r"""(?:''|"")\s*(?://.*)?""")
     out = []
     for p in ctx["js"]:
         text = code_text(p)
@@ -349,7 +351,7 @@ def rule_no_innerhtml_injection(ctx):
             n = text.count("\n", 0, m.start()) + 1
             if CODE_LINE.match(lines[n - 1]):
                 continue
-            if m.group(1).strip() not in ("''", '""'):
+            if not clears.fullmatch(m.group(1).strip()):
                 out.append((p, n, lines[n - 1].strip()[:100]))
     return out
 
