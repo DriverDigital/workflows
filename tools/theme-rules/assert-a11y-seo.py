@@ -39,6 +39,7 @@ import json
 import os
 import re
 import sys
+import traceback
 
 DEFAULT_CONFIG = {
     "ours_prefixes": [],
@@ -488,4 +489,9 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # An uncaught exception would exit 1, which CI reads as findings; a crash is exit 2.
+    try:
+        sys.exit(main())
+    except Exception:
+        traceback.print_exc()
+        sys.exit(2)

@@ -200,6 +200,8 @@ CASES = [
                   append("sections/custom-hero.liquid", '\n<a onclick="go()">x</a>\n')(box))),
     ("an unknown rule name or mode in rule_modes is a config error, exit 2", "exit-2",
      set_config("rule_modes", {"no-such-rule": "warn"})),
+    ("a config that is not valid JSON is a config error, exit 2", "exit-2",
+     append(CONFIG_PATH, ",")),
 ]
 
 
