@@ -3,8 +3,9 @@ name: Shopify theme (reusable)
 # Every theme push a Shopify site makes, called by the kit stub templates/github/shopify-theme.yml:
 #   pull_request, open         build, then push the preview theme DRIVER/<head branch>, draft or ready,
 #                              and put its preview and editor links at the top of the PR description;
-#                              skipped for a PR that changes no theme files
-#   pull_request, closed       delete DRIVER/<head branch>
+#                              skipped for a PR that changes no theme files; also run the static
+#                              a11y/SEO rules when the repo has .github/theme-rules.json (job `rules`)
+#   pull_request, closed      delete DRIVER/<head branch>
 #   push to main / main-*      build, then push DRIVER/<branch> (the stub skips Shopify's sync commits)
 # A theme is looked up by name and never a live one: a live theme that happens to carry the name is
 # left alone and an unpublished copy is created beside it. Nothing here ever publishes.
@@ -48,8 +49,10 @@ jobs:
       pull-requests: read
     outputs:
       skip: ${{ steps.files.outputs.skip }}
+      rules: ${{ steps.files.outputs.rules }}
     steps:
-      - name: Skip the preview for a PR that changes no theme files
+      # The rules also run on a PR that changes only their config, which the skip list would skip.
+      - name: Skip the preview and the rules for a PR that changes no theme files
         id: files
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,13 +60,52 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           if ! files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)'); then
-            echo "::warning::Could not list the PR's files; building the preview."; exit 0
+            echo "::warning::Could not list the PR's files; building the preview."; echo "rules=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           if grep -qvE '^(\.github|\.claude|docs)/|\.md$' <<<"$files"; then
-            echo "theme files changed: preview"
+            echo "theme files changed: preview"; echo "rules=true" >> "$GITHUB_OUTPUT"
           else
             echo "no theme files changed: no preview"; echo "skip=true" >> "$GITHUB_OUTPUT"
+            if grep -qx '\.github/theme-rules\.json' <<<"$files"; then echo "rules=true" >> "$GITHUB_OUTPUT"; fi
           fi
+
+  # Static a11y/SEO rules from tools/theme-rules in this repo, checked out at the commit the caller's
+  # stub pinned (job.workflow_sha), so a rule change ships with a release and repin like this file.
+  # A repo opts in with .github/theme-rules.json, the checker's config. Report-only for now: findings
+  # (exit 1) warn and pass; a checker that cannot run (exit 2) fails, so a broken config is never green.
+  rules:
+    needs: gate
+    if: needs.gate.outputs.rules == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: theme
+          persist-credentials: false
+      - name: Skip unless the repo opts in
+        id: optin
+        run: |
+          if [ -f theme/.github/theme-rules.json ]; then echo "on=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::No .github/theme-rules.json, so the theme rules are skipped."; fi
+      - uses: actions/checkout@v7
+        if: steps.optin.outputs.on == 'true'
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: workflows
+          sparse-checkout: tools/theme-rules
+          persist-credentials: false
+      - name: Run the theme rules (report-only)
+        if: steps.optin.outputs.on == 'true'
+        run: |
+          rc=0
+          python3 workflows/tools/theme-rules/assert-a11y-seo.py --root theme --config theme/.github/theme-rules.json --verbose || rc=$?
+          case "$rc" in
+            0) ;;
+            1) echo "::warning::The theme rules found problems (report-only, not blocking); the log above lists them." ;;
+            *) echo "::error::The theme rules checker could not run (exit $rc). Check .github/theme-rules.json."; exit 1 ;;
+          esac
 
   build:
     needs: gate
