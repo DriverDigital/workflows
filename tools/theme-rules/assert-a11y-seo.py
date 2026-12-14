@@ -143,10 +143,23 @@ LEADING_BLOCK_COMMENT = re.compile(r"^\s*/\*.*?\*/")
 COMMENT_REGION = re.compile(r"\{%-?\s*comment\s*-?%\}.*?\{%-?\s*endcomment\s*-?%\}|<!--.*?-->", re.S)
 
 
+JS_STRING_OR_BLOCK_COMMENT = re.compile(
+    r"""("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|/\*.*?\*/""", re.S)
+
+
 def blank_comments(text):
-    """Liquid and HTML comment regions emptied but their newlines kept, so line numbers hold.
-    JS `/* */` is left alone: a string like '*/*' would open a fake region and hide real code."""
+    """Liquid and HTML comment regions emptied but their newlines kept, so line numbers hold."""
     return COMMENT_REGION.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+
+
+def code_text(path):
+    """The file with its comments emptied. In JS, `/* */` is matched only outside string literals,
+    so a string like '*/*' cannot open a fake region; a regex literal holding `/*` still can."""
+    text = blank_comments(read(path))
+    if path.endswith(".js"):
+        text = JS_STRING_OR_BLOCK_COMMENT.sub(
+            lambda m: m.group(1) or "\n" * m.group(0).count("\n"), text)
+    return text
 
 
 def grep(paths, pattern):
@@ -158,7 +171,7 @@ def grep(paths, pattern):
         text = read(p)
         if not rx.search(text):
             continue
-        for n, line in enumerate(blank_comments(text).splitlines(), 1):
+        for n, line in enumerate(code_text(p).splitlines(), 1):
             if CODE_LINE.match(LEADING_BLOCK_COMMENT.sub("", line)):
                 continue
             if rx.search(line):
@@ -327,14 +340,17 @@ def rule_no_shopify_scheme_in_href(ctx):
 
 def rule_no_innerhtml_injection(ctx):
     """DOM APIs over innerHTML. Clearing with '' is fine; building markup from data is not."""
-    assignment = re.compile(r"\.innerHTML\s*=(?!=)\s*([^;]*)")
+    assignment = re.compile(r"\.innerHTML\s*=(?!=)\s*([^;\n]*)")
     out = []
-    for p, n, detail in grep(ctx["js"], r"\.innerHTML\s*="):
-        lines = blank_comments(read(p)).splitlines()
-        rest, first_line_end = "\n".join(lines[n - 1:]), len(lines[n - 1])
-        if any(m.group(1).strip() not in ("''", '""')
-               for m in assignment.finditer(rest) if m.start() < first_line_end):
-            out.append((p, n, detail))
+    for p in ctx["js"]:
+        text = code_text(p)
+        lines = text.splitlines()
+        for m in assignment.finditer(text):
+            n = text.count("\n", 0, m.start()) + 1
+            if CODE_LINE.match(lines[n - 1]):
+                continue
+            if m.group(1).strip() not in ("''", '""'):
+                out.append((p, n, lines[n - 1].strip()[:100]))
     return out
 
 
@@ -379,12 +395,22 @@ RULES = [
 ]
 
 
+def _if_block(body, start):
+    """From the `{% if %}` at `start` through its matching `{% endif %}`, nested tags counted."""
+    depth = 0
+    for m in re.finditer(r"\{%-?\s*(end)?(?:if|unless|case)\b", body[start:]):
+        depth += -1 if m.group(1) else 1
+        if depth == 0:
+            return body[start:start + m.end()]
+    return body[start:]
+
+
 def section_h1_probes():
     """How many <h1> each section or block type emits, by reading its Liquid once.
 
     Counts literal <h1>, a dynamic tag (`<{{ heading_tag }}>` assigned from a setting, or
     `<{{ section.settings.heading_tag }}>` directly) when the instance sets it to h1, and treats
-    a heading gated on `{% if heading != blank %}` as absent when the setting is empty.
+    the headings inside an `{% if heading != blank %}` block as absent when the setting is empty.
     Also records which types print `page.content` / `article.content` (opaque markup)."""
     probes, opaque = {}, set(CFG["opaque_section_types"])
     for path in walk("sections", "blocks"):
@@ -402,11 +428,13 @@ def section_h1_probes():
                 setting_keys.append(m.group(1))
         gate = re.search(r"\{%-?\s*if\s+(?:section\.settings\.)?(heading|title)\s*!=\s*blank", body)
         gated_key = gate.group(1) if gate else None
+        gated = len(re.findall(r"<h1\b", _if_block(body, gate.start()))) if gate else 0
 
-        def probe(settings, literal=literal, setting_keys=sorted(setting_keys), gated_key=gated_key):
+        def probe(settings, literal=literal, gated=gated, setting_keys=sorted(setting_keys),
+                  gated_key=gated_key):
             n = literal
             if gated_key and not (settings.get(gated_key) or "").strip():
-                n = 0
+                n -= gated
             for key in setting_keys:
                 if str(settings.get(key) or "").lower() == "h1":
                     n += 1
