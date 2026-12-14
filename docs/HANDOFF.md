@@ -6,10 +6,10 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## In flight
 
-- **Theme rules (#147)** are on `feature/jk-theme-rules`, unreleased. The `rules` job's checkout at
-  `job.workflow_sha` has not run in a real caller yet; prove it on one repo before the release. No
-  rule may block until the three scope fixes in #147 land. #148 adds the schema audit to the same
-  folder and job.
+- **Theme rules (#147)** are on `feature/jk-theme-rules`, unreleased; a savannahfriedkin canary
+  proved the `job.workflow_sha` checkout. The one-h1 rule still reports 24 templates there, mostly
+  static over-counts, so calibrate it before any repo sets it to block. #148 adds the schema audit
+  to the same folder and job.
 - **v1.25.0 is released and waved**, and the pin audit reads converged. The implementer reads
   Sheets and Slides, checks a Google file's sharing before reading it, reads other DriverDigital
   repos and ticket-assets screenshots with `AGENTS_GH_READ_ONLY_PAT`, and treats `## From the linked
