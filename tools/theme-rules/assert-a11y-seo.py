@@ -139,6 +139,7 @@ def strip_schema(text):
 
 
 CODE_LINE = re.compile(r"\s*(//|/\*|\*\s|\{%-?\s*comment|<!--)")
+LEADING_BLOCK_COMMENT = re.compile(r"^\s*/\*.*?\*/")
 COMMENT_REGION = re.compile(r"\{%-?\s*comment\s*-?%\}.*?\{%-?\s*endcomment\s*-?%\}|<!--.*?-->", re.S)
 
 
@@ -158,7 +159,7 @@ def grep(paths, pattern):
         if not rx.search(text):
             continue
         for n, line in enumerate(blank_comments(text).splitlines(), 1):
-            if CODE_LINE.match(line):
+            if CODE_LINE.match(LEADING_BLOCK_COMMENT.sub("", line)):
                 continue
             if rx.search(line):
                 hits.append((p, n, line.strip()[:100]))
@@ -233,14 +234,15 @@ def rule_one_h1_source_per_template(ctx):
         is_index = base.startswith("index")
         header_h1 = 1 if (CFG["index_h1_from_header"] and is_index) else 0
         supplied = count + header_h1
-        if supplied == 0 and CFG["layout_h1_fallback"] and not is_index:
+        uses_theme_layout = data.get("layout", "theme") == "theme"
+        if supplied == 0 and CFG["layout_h1_fallback"] and not is_index and uses_theme_layout:
             supplied = 1
 
         # Gating is checked first and wins: a template can be both gated and opaque, and gating
         # is the weaker claim.
         if _is_collection_gated(sections):
             ctx["unjudged"].append(path)
-            if supplied == 0:
+            if supplied == 0 and not _is_opaque(sections, ctx):
                 out.append((path, None,
                             "no <h1> source at all; per-collection gating cannot conjure one, "
                             "so every collection using this template renders zero"))
@@ -325,10 +327,15 @@ def rule_no_shopify_scheme_in_href(ctx):
 
 def rule_no_innerhtml_injection(ctx):
     """DOM APIs over innerHTML. Clearing with '' is fine; building markup from data is not."""
-    hits = grep(ctx["js"], r"\.innerHTML\s*=")
-    return [(p, n, t) for p, n, t in hits
-            if any(rhs.strip() not in ("''", '""')
-                   for rhs in re.findall(r"\.innerHTML\s*=(?!=)\s*([^;]*)", t))]
+    assignment = re.compile(r"\.innerHTML\s*=(?!=)\s*([^;]*)")
+    out = []
+    for p, n, detail in grep(ctx["js"], r"\.innerHTML\s*="):
+        lines = blank_comments(read(p)).splitlines()
+        rest, first_line_end = "\n".join(lines[n - 1:]), len(lines[n - 1])
+        if any(m.group(1).strip() not in ("''", '""')
+               for m in assignment.finditer(rest) if m.start() < first_line_end):
+            out.append((p, n, detail))
+    return out
 
 
 def rule_no_script_tag_filter(ctx):
@@ -388,11 +395,11 @@ def section_h1_probes():
         if re.search(r"\{\{-?\s*(?:page|article)\.content\b", body):
             opaque.add(stype)
         literal = len(re.findall(r"<h1\b", body))
-        setting_keys = set(re.findall(r"<\{\{-?\s*section\.settings\.(\w+)\s*-?\}\}", body))
-        for var in set(re.findall(r"<\{\{-?\s*(\w+)\s*-?\}\}", body)):
+        setting_keys = re.findall(r"<\{\{-?\s*section\.settings\.(\w+)\s*-?\}\}", body)
+        for var in re.findall(r"<\{\{-?\s*(\w+)\s*-?\}\}", body):
             m = re.search(r"assign\s+%s\s*=\s*section\.settings\.(\w+)" % re.escape(var), body)
             if m:
-                setting_keys.add(m.group(1))
+                setting_keys.append(m.group(1))
         gate = re.search(r"\{%-?\s*if\s+(?:section\.settings\.)?(heading|title)\s*!=\s*blank", body)
         gated_key = gate.group(1) if gate else None
 
