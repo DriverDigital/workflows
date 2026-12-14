@@ -74,7 +74,7 @@ How a ticket becomes a merged change:
 | `dependabot-validate.yml` | **none** (credential-less) | `pull_request` | Install, build, typecheck, test (plus optional theme check and dev smoke) and npm registry facts → an inert artifact. Non-Dependabot PRs pass green. |
 | `dependabot-report.yml` | PAT + OAuth token; write token (approval, check) | `workflow_run` on `Dependabot validate` | Reads the artifact, posts a verdict comment and a `Dependabot verdict` check. A safe verdict on a patch or minor npm update approves the PR and enables auto-merge, except on a Vercel site; anything else requests a human reviewer and assigns them. |
 | `dependabot-keep-current.yml` | PAT (its token is read-only) | `pull_request` closed; `workflow_dispatch`, which the wave sends after its pushes | After a merge or a wave push, asks Dependabot to rebase its PRs on that base that conflict, or that fell behind on a branch requiring up-to-date merges. Inert otherwise. |
-| `shopify-theme.yml` | theme token; GitHub token with `pull-requests: write` (the PR description link) and `read` (the preview gate) | `pull_request` to and `push` on `main` / `main-*` | Shopify sites: an unpublished preview theme `DRIVER/<branch>` per PR (none for a PR that changes no theme files) and per release branch. The build runs in a job with no secrets. |
+| `shopify-theme.yml` | theme token; GitHub token with `pull-requests: write` (the PR description link) and `read` (the preview gate) | `pull_request` to and `push` on `main` / `main-*` | Shopify sites: an unpublished preview theme `DRIVER/<branch>` per PR (none for a PR that changes no theme files) and per release branch. The build runs in a job with no secrets. On PRs, the `rules` job runs the static a11y/SEO rules in a repo that opts in (*Theme rules* below). |
 
 The kit — every stub, whole-file workflow and standards file, where each goes and how to install it —
 is documented in [`templates/github/README.md`](templates/github/README.md).
@@ -248,6 +248,17 @@ All keys are optional. Node comes from `.node-version`, else `.nvmrc`, else `pac
 (`volta.node`, then `engines.node`), else the runner's default. The package manager comes from the lockfile (`pnpm`,
 `yarn`, else npm, the house default). `build`, `typecheck` and `test` run only if those `package.json`
 scripts exist unless the override sets them; `themeCheck` and `dev` run only if configured.
+
+### Theme rules (`.github/theme-rules.json`)
+
+The `shopify-theme.yml` reusable's `rules` job runs `tools/theme-rules/assert-a11y-seo.py` on every
+PR that changes theme files or this config, in a repo that has the file; without it the job skips
+with a notice. The file is the checker's own config: which files are the repo's (`ours_prefixes`,
+`ours_dirs`), each rule's mode, accepted `known` findings and the rest, documented at the top of the
+script. The job checks out this repo at `job.workflow_sha`, the commit the caller's stub pins, so a
+rule change reaches a repo only with a release and repin. It is report-only: findings warn and the
+job passes, while a checker that cannot run (a bad config, exit 2) fails it. `lint.yml` runs the
+mutation suite, `tools/theme-rules/test-a11y-seo.py`.
 
 ## Required checks
 
