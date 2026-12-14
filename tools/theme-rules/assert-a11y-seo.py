@@ -30,6 +30,8 @@ Config (`.github/theme-rules.json` in the theme repo, all keys optional):
                          leans on `innerHTML` for Section Rendering API HTML starts
                          `no-innerhtml-injection` on "warn" the same way.
   index_h1_from_header   true when the layout/header emits the homepage's <h1> itself
+  layout_h1_fallback     true when layout/theme.liquid emits a hidden <h1> on any page other than
+                         the homepage whose sections render none
   opaque_section_types   section types that render markup this checker cannot see
   collection_gate_keys   settings that show or hide a section per collection at request time
   known                  [{"rule", "path", "reason"}] findings that predate the gate, each ticketed
@@ -46,6 +48,7 @@ DEFAULT_CONFIG = {
     "ours_dirs": [],
     "rule_modes": {"one-h1-per-template": "warn"},
     "index_h1_from_header": False,
+    "layout_h1_fallback": False,
     "opaque_section_types": [],
     "collection_gate_keys": ["hide_on_collections", "limit_to_collections"],
     "known": [],
@@ -227,8 +230,11 @@ def rule_one_h1_source_per_template(ctx):
             continue
         sections = data.get("sections") or {}
         count = sum(_h1_sources(s, ctx) for s in sections.values())
-        header_h1 = 1 if (CFG["index_h1_from_header"] and base.startswith("index")) else 0
+        is_index = base.startswith("index")
+        header_h1 = 1 if (CFG["index_h1_from_header"] and is_index) else 0
         supplied = count + header_h1
+        if supplied == 0 and CFG["layout_h1_fallback"] and not is_index:
+            supplied = 1
 
         # Gating is checked first and wins: a template can be both gated and opaque, and gating
         # is the weaker claim.
