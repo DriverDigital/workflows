@@ -143,8 +143,8 @@ LEADING_BLOCK_COMMENT = re.compile(r"^\s*/\*.*?\*/")
 COMMENT_REGION = re.compile(r"\{%-?\s*comment\s*-?%\}.*?\{%-?\s*endcomment\s*-?%\}|<!--.*?-->", re.S)
 
 
-JS_STRING_OR_BLOCK_COMMENT = re.compile(
-    r"""("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|/\*.*?\*/""", re.S)
+JS_STRING_OR_COMMENT = re.compile(
+    r"""("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|//[^\n]*|/\*.*?\*/""", re.S)
 
 
 def blank_comments(text):
@@ -153,11 +153,12 @@ def blank_comments(text):
 
 
 def code_text(path):
-    """The file with its comments emptied. In JS, `/* */` is matched only outside string literals,
-    so a string like '*/*' cannot open a fake region; a regex literal holding `/*` still can."""
+    """The file with its comments emptied. In JS, `//` and `/* */` are matched only outside string
+    literals and each other, so '*/*' in a string or `/*` in a line comment cannot open a fake
+    region; a regex literal holding `/*` or `//` still can."""
     text = blank_comments(read(path))
     if path.endswith(".js"):
-        text = JS_STRING_OR_BLOCK_COMMENT.sub(
+        text = JS_STRING_OR_COMMENT.sub(
             lambda m: m.group(1) or "\n" * m.group(0).count("\n"), text)
     return text
 
@@ -407,6 +408,17 @@ def _if_block(body, start):
     return body[start:]
 
 
+def _dynamic_tag_keys(markup, body):
+    """The settings behind each `<{{ … }}>` tag opened in `markup`: `section.settings.x` directly,
+    or a variable that `body` assigns from one."""
+    keys = re.findall(r"<\{\{-?\s*section\.settings\.(\w+)\s*-?\}\}", markup)
+    for var in re.findall(r"<\{\{-?\s*(\w+)\s*-?\}\}", markup):
+        m = re.search(r"assign\s+%s\s*=\s*section\.settings\.(\w+)" % re.escape(var), body)
+        if m:
+            keys.append(m.group(1))
+    return keys
+
+
 def section_h1_probes():
     """How many <h1> each section or block type emits, by reading its Liquid once.
 
@@ -423,23 +435,20 @@ def section_h1_probes():
         if re.search(r"\{\{-?\s*(?:page|article)\.content\b", body):
             opaque.add(stype)
         literal = len(re.findall(r"<h1\b", body))
-        setting_keys = re.findall(r"<\{\{-?\s*section\.settings\.(\w+)\s*-?\}\}", body)
-        for var in re.findall(r"<\{\{-?\s*(\w+)\s*-?\}\}", body):
-            m = re.search(r"assign\s+%s\s*=\s*section\.settings\.(\w+)" % re.escape(var), body)
-            if m:
-                setting_keys.append(m.group(1))
+        setting_keys = _dynamic_tag_keys(body, body)
         gate = re.search(r"\{%-?\s*if\s+(?:section\.settings\.)?(heading|title)\s*!=\s*blank", body)
         gated_key = gate.group(1) if gate else None
-        gated = len(re.findall(r"<h1\b", _if_block(body, gate.start()))) if gate else 0
+        gated_body = _if_block(body, gate.start()) if gate else ""
+        gated = len(re.findall(r"<h1\b", gated_body))
+        gated_setting_keys = _dynamic_tag_keys(gated_body, body)
 
         def probe(settings, literal=literal, gated=gated, setting_keys=sorted(setting_keys),
-                  gated_key=gated_key):
-            n = literal
+                  gated_key=gated_key, gated_setting_keys=gated_setting_keys):
+            def is_h1(key):
+                return str(settings.get(key) or "").lower() == "h1"
+            n = literal + sum(map(is_h1, setting_keys))
             if gated_key and not (settings.get(gated_key) or "").strip():
-                n -= gated
-            for key in setting_keys:
-                if str(settings.get(key) or "").lower() == "h1":
-                    n += 1
+                n -= gated + sum(map(is_h1, gated_setting_keys))
             return n
         probes[stype] = probe
     return probes, opaque
