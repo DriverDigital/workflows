@@ -26,6 +26,12 @@ open `todo` issues (`gh issue list --label todo`); this file points at them rath
 
 ## Open decisions
 
+- **How the a11y/SEO check works (#147).** #178 runs static rules over the theme source; all 24 of
+  its h1 findings on savannahfriedkin were false positives. The proposal on #178 is a job after
+  `push` that runs axe-core and reads SEO fields on the PR's preview, compared with `DRIVER/main`.
+  It waits on the PR author's reply. An automated Lighthouse check is ruled out (decision on #147).
+  `DriverDigital/preview-check-canary` is a private throwaway probe for this work; delete it once
+  the check ships.
 - **npm or pnpm (#132).** Weighed on its own, not tied to the next wave.
 - **Macroscope's policy on public repos.** Its docs do not say whether a private policy repo serves a
   public one. Set the policy on vite-plugin-shopify-clean and open a PR touching only an ignored path
