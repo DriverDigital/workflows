@@ -54,8 +54,10 @@ jobs:
           # With no paths actionlint globs .github/workflows/ itself. The kit lives outside that
           # path, so it is passed explicitly — without the second call the files consumer repos
           # actually install would go unchecked. The kit's dependabot/ variants are not workflows
-          # (actionlint rejects them outright), so they are excluded.
-          ./actionlint -color
+          # (actionlint rejects them outright), so they are excluded. The -ignore covers the job
+          # context's workflow_sha and workflow_repository, which GitHub documents and actionlint
+          # 1.7.12 does not know yet (rhysd/actionlint#707); drop it with the bump that adds them.
+          ./actionlint -color -ignore 'property "workflow_(sha|repository)" is not defined'
           find templates/github -name '*.yml' -not -path 'templates/github/dependabot/*' -exec ./actionlint -color {} +
 
       - name: Every kit stub is pinned to a real SHA
@@ -159,6 +161,11 @@ jobs:
                        f"  main:  ...{canon[max(0, i - 60):i + 80]}\nRe-copy the blockquote from driver-agents.")
           print(f"blockquote matches driver-agents main ({len(ours)} chars)")
           PY
+
+      - name: The theme rules fail when they should
+        # The shopify-theme reusable runs tools/theme-rules on fleet PRs; its mutation suite breaks
+        # a synthetic theme once per rule and expects each rule to catch it.
+        run: python3 tools/theme-rules/test-a11y-seo.py
 
       - name: The kit's dependabot.yml variants match Dependabot's schema
         # The wave writes these to every target, and Dependabot rejects a bad config only once it

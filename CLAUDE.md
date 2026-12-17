@@ -32,14 +32,15 @@ it opens a PR is implementing — keep it. Never add an automatic Claude review 
 
 ## Commands
 
-No build, no test suite. CI is `lint.yml`; reproduce it locally before pushing:
+No build. CI is `lint.yml`; reproduce it locally before pushing:
 
 ```sh
 brew install actionlint shellcheck jq         # CI pins actionlint 1.7.12 (VERSION + SHA256 in lint.yml — bump together)
-SHELLCHECK_OPTS='--exclude=SC2015' actionlint -color                         # globs .github/workflows/
+SHELLCHECK_OPTS='--exclude=SC2015' actionlint -color -ignore 'property "workflow_(sha|repository)" is not defined'  # globs .github/workflows/; the ignore lasts until actionlint knows job.workflow_*
 SHELLCHECK_OPTS='--exclude=SC2015' actionlint -color templates/github/*.yml  # kit; the dependabot/ variants are not workflows
 grep -rn 'DriverDigital/workflows/.*@0\{40\}' templates/github/              # must print nothing (placeholder-pin guard)
 pipx run check-jsonschema==0.38.2 --builtin-schema vendor.dependabot templates/github/dependabot/*.yml
+python3 tools/theme-rules/test-a11y-seo.py                                  # the theme rules' mutation suite
 ```
 
 `lint.yml` also checks that the prompt survives tokenization (run the python in its step "claude.yml
@@ -92,6 +93,9 @@ needs neither: repos inherit it from driver-agents, Macroscope's policy repo. Wa
   renamed key or a failed read falls back to `PR_REVIEWER_HANDLE` with a warning and a green run.
 - Third-party actions float on their major tag in the reusables and the kit (README, *Action refs*).
   A SHA in `templates/` is a pin nothing bumps.
+- The `shopify-theme.yml` `rules` job checks out `tools/theme-rules/` at `job.workflow_sha`, the
+  commit the stub pins. Never fetch it from `main` or a tag: a rule change would reach every repo
+  with no release.
 - Stubs pin this repo's reusables by immutable SHA, never a moving `@v1`: a moved tag would reach every
   store-secret repo with no canary, and the audit's convergence check and `--only` canaries depend on
   the pin.
